@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Finalizar compra</title>
+    <style>
+        body {
+            font-family: 'Montserrat', Arial, sans-serif;
+            margin: 0;
+            padding: 2em 1em;
+            background: #f8f8f8;
+        }
+        .total {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #145c37;
+            margin-bottom: 1.5em;
+            text-align: center;
+        }
+        .pago-label {
+            font-size: 1.1em;
+            margin-bottom: 0.7em;
+            display: block;
+            color: #333;
+        }
+        .pagos {
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+            align-items: center;
+        }
+        .pago-opcion {
+            display: flex;
+            align-items: center;
+            gap: 1em;
+            background: #fff;
+            border: 2px solid #1a7f4f;
+            border-radius: 12px;
+            padding: 0.8em 2em;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            min-width: 260px;
+            box-shadow: 0 2px 8px #0001;
+        }
+        .pago-opcion:hover, .pago-opcion.selected {
+            background: #e6f9f0;
+            border-color: #25d366;
+        }
+        .pago-opcion input[type="radio"] {
+            accent-color: #1a7f4f;
+            width: 20px;
+            height: 20px;
+        }
+        .pago-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 4px #0001;
+            padding: 4px;
+        }
+        .pago-nombre {
+            font-size: 1.1em;
+            font-weight: 500;
+            color: #145c37;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="total" id="total-pagar">Total a pagar: $0</div>
+    <label class="pago-label" id="pago-label">Selecciona el medio de pago:</label>
+    <div class="pagos" id="pagos">
+        <label class="pago-opcion">
+            <input type="radio" name="medio-pago" value="Bancolombia">
+            <span class="pago-logo">
+                <img src="https://cdn-images-1.medium.com/max/1200/1*RcYQgL6HmDEgSPsG50XDBw.png" alt="Bancolombia" style="width:32px;height:32px;">
+            </span>
+            <span class="pago-nombre">Bancolombia</span>
+        </label>
+        <label class="pago-opcion">
+            <input type="radio" name="medio-pago" value="Nequi">
+            <span class="pago-logo">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv733vhzl4XlJCl13S1VvTQ6gfwbpw_eZV_g&s" alt="Nequi" style="width:32px;height:32px;">
+            </span>
+            <span class="pago-nombre">Nequi</span>
+        </label>
+        <label class="pago-opcion">
+            <input type="radio" name="medio-pago" value="Daviplata">
+            <span class="pago-logo">
+                <img src="https://sunegocio.daviplata.com/sites/default/files/styles/original/public/2023-11/af2be4165905879.Y3JvcCwxNDAwLDEwOTUsMCwxNTI.png?itok=Fn_Y_HIf" alt="Daviplata" style="width:32px;height:32px;">
+            </span>
+            <span class="pago-nombre">Daviplata</span>
+        </label>
+    </div>
+    <div id="qr-info" style="display:none;margin:2em auto 0 auto;max-width:340px;text-align:center;">
+        <div id="qr-img"></div>
+        <div id="qr-numero" style="margin-top:1.5em;font-size:1.2em;color:#145c37;font-weight:600;"></div>
+    </div>
+    <button id="btn-siguiente" style="display:none;position:fixed;right:24px;bottom:24px;background:#1a7f4f;color:#fff;font-size:1.1em;padding:0.8em 2.2em;border:none;border-radius:10px;box-shadow:0 2px 8px #0002;cursor:pointer;z-index:100;">
+        Siguiente
+    </button>
+    <script>
+        // Formatea el número como $27.900,00
+        function formatearPrecio(valor) {
+            return '$' + valor.toFixed(2)
+                .replace('.', ',')
+                .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        // Recibe el total desde el padre (index.html)
+        window.addEventListener('message', function(e) {
+            if (e.data && e.data.total) {
+                document.getElementById('total-pagar').textContent = 'Total a pagar: ' + formatearPrecio(e.data.total);
+            }
+        });
+
+        // Datos de cada banco
+        const bancos = {
+            Bancolombia: {
+                qr: 'bancolombia.jpg',
+                ahorros: '45350307706'
+            },
+            Nequi: {
+                qr: 'nequi.jpg',
+                numero: '3123772408'
+            },
+            Daviplata: {
+                qr: 'daviplata.png',
+                numero: '3123772408'
+            }
+        };
+
+        // Selección visual y mostrar QR
+        document.querySelectorAll('.pago-opcion').forEach(label => {
+            label.addEventListener('click', function() {
+                // Oculta bancos y label
+                document.getElementById('pagos').style.display = 'none';
+                document.getElementById('pago-label').style.display = 'none';
+
+                // Mostrar QR y número
+                const banco = this.querySelector('input[type="radio"]').value;
+                if (bancos[banco]) {
+                    document.getElementById('qr-info').style.display = 'block';
+                    document.getElementById('qr-img').innerHTML = `<img src="${bancos[banco].qr}" alt="QR ${banco}" style="width:240px;height:240px;border-radius:18px;box-shadow:0 2px 12px #0002;">`;
+                    if (banco === 'Bancolombia') {
+                        document.getElementById('qr-numero').innerHTML = `Cuenta de ahorros: <b>${bancos[banco].ahorros}</b>`;
+                    } else {
+                        document.getElementById('qr-numero').innerHTML = `Número: <b>${bancos[banco].numero}</b>`;
+                    }
+                    document.getElementById('btn-siguiente').style.display = 'block';
+                }
+            });
+        });
+
+        // Puedes agregar aquí el evento del botón siguiente
+        document.getElementById('btn-siguiente').onclick = function() {
+            // Borra todo el contenido del body y muestra el formulario
+            document.body.innerHTML = `
+    <div style="max-width:400px;margin:2em auto;padding:2em 1.5em;background:#fff;border-radius:18px;box-shadow:0 4px 24px #0002;">
+        <h2 style="color:#145c37;text-align:center;margin-bottom:1.5em;">Finaliza tu pedido</h2>
+        <form id="form-pedido" style="display:flex;flex-direction:column;gap:1.2em;">
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Comprobante de pago <span style="color:#e74c3c">*</span>
+                <div style="margin-top:0.5em;">
+                    <input id="comprobante" type="file" accept="image/*" required style="display:none;">
+                    <button type="button" id="btn-comprobante" style="display:flex;align-items:center;gap:0.7em;background:#25d366;color:#fff;font-size:1em;padding:0.7em 1.2em;border:none;border-radius:8px;cursor:pointer;">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path fill="#fff" d="M12 16.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm6-10h-1.17l-.59-.65A2 2 0 0 0 14.83 5h-5.66a2 2 0 0 0-1.41.85L7.17 6.5H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm0 11H6v-9h1.17l.59-.65A2 2 0 0 1 9.17 6h5.66a2 2 0 0 1 1.41.85l.59.65H18v9Zm-6-8a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>
+                        Seleccionar imagen
+                    </button>
+                    <span id="nombre-comprobante" style="display:block;margin-top:0.5em;color:#145c37;font-size:0.97em;"></span>
+                    <span style="display:block;margin-top:0.2em;color:#888;font-size:0.93em;">Solo se permiten imágenes (.jpg, .png, .jpeg, .webp, etc)</span>
+                </div>
+            </label>
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Nombre completo <span style="color:#e74c3c">*</span>
+                <input type="text" required placeholder="Ej: Juan Pérez" style="margin-top:0.5em;padding:0.7em;border-radius:8px;border:1.5px solid #1a7f4f;width:100%;box-sizing:border-box;text-align:left;">
+            </label>
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Número de teléfono <span style="color:#e74c3c">*</span>
+                <input type="tel" required pattern="[0-9]{10,}" placeholder="Ej: 3123456789" style="margin-top:0.5em;padding:0.7em;border-radius:8px;border:1.5px solid #1a7f4f;width:100%;box-sizing:border-box;text-align:left;">
+            </label>
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Correo electrónico <span style="color:#e74c3c">*</span>
+                <input type="email" required placeholder="Ej: correo@ejemplo.com" style="margin-top:0.5em;padding:0.7em;border-radius:8px;border:1.5px solid #1a7f4f;width:100%;box-sizing:border-box;text-align:left;">
+            </label>
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Barrio <span style="color:#e74c3c">*</span>
+                <input type="text" required placeholder="Ej: El Poblado" style="margin-top:0.5em;padding:0.7em;border-radius:8px;border:1.5px solid #1a7f4f;width:100%;box-sizing:border-box;text-align:left;">
+            </label>
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Conjunto/Edificio (si aplica)
+                <input type="text" placeholder="Ej: Conjunto Las Palmas, Torre 2, Apto 304" style="margin-top:0.5em;padding:0.7em;border-radius:8px;border:1.5px solid #1a7f4f;width:100%;box-sizing:border-box;text-align:left;">
+            </label>
+            <label style="font-weight:500;color:#145c37;display:block;">
+                Dirección completa <span style="color:#e74c3c">*</span>
+                <input type="text" required placeholder="Ej: Calle 123 #45-67, piso 2, casa verde, frente a la tienda" style="margin-top:0.5em;padding:0.7em;border-radius:8px;border:1.5px solid #1a7f4f;width:100%;box-sizing:border-box;text-align:left;">
+            </label>
+            <button type="submit" style="margin-top:1.5em;background:#1a7f4f;color:#fff;font-size:1.1em;padding:0.8em 0;border:none;border-radius:10px;box-shadow:0 2px 8px #0002;cursor:pointer;">
+                Enviar pedido
+            </button>
+        </form>
+    </div>
+`;
+
+// Script para el botón de imagen
+const inputFile = document.getElementById('comprobante');
+const btnFile = document.getElementById('btn-comprobante');
+const nombreComprobante = document.getElementById('nombre-comprobante');
+
+btnFile.onclick = function(e) {
+    e.preventDefault();
+    inputFile.click();
+};
+inputFile.onchange = function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        if (!file.type.startsWith('image/')) {
+            nombreComprobante.textContent = 'El archivo debe ser una imagen.';
+            inputFile.value = '';
+        } else {
+            nombreComprobante.textContent = file.name;
+        }
+    } else {
+        nombreComprobante.textContent = '';
+    }
+};
+        };
+
+        // Personalización del input de imagen
+        document.getElementById('btn-comprobante').onclick = function() {
+            document.getElementById('comprobante').click();
+        };
+        document.getElementById('comprobante').onchange = function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('nombre-comprobante').textContent = file.name;
+            } else {
+                document.getElementById('nombre-comprobante').textContent = '';
+            }
+        };
+    </script>
+</body>
+</html>

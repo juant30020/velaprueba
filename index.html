@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Vela y Mar - Catálogo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="estilos.css">
+
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+    body.modo-nocturno {
+        background: #181c1f !important;
+        color: #e6e6e6 !important;
+    }
+    body.modo-nocturno header,
+    body.modo-nocturno main,
+    body.modo-nocturno .catalogo,
+    body.modo-nocturno #modal-carrito > div,
+    body.modo-nocturno #mini-pedido-modal > div,
+    body.modo-nocturno #modal-producto-contenido {
+        background: #23272b !important;
+    }
+    body.modo-nocturno .subtitulo,
+    body.modo-nocturno .nombre,
+    body.modo-nocturno .precio,
+    body.modo-nocturno .descripcion,
+    body.modo-nocturno label,
+    body.modo-nocturno input,
+    body.modo-nocturno textarea {
+        color: #000000 !important;
+    }
+    body.modo-nocturno input,
+    body.modo-nocturno textarea {
+        background: #181c1f !important;
+        border-color: #444 !important;
+    }
+    body.modo-nocturno .boton,
+    body.modo-nocturno #realizar-compra,
+    body.modo-nocturno #btn-mostrar-mas {
+        background: #25d366 !important;
+        color: #181c1f !important;
+    }
+    body.modo-nocturno #toggle-modo {
+        background: #23272b !important;
+        color: #ffffff !important;
+    }
+    body, #modal-producto-contenido, #mini-pedido-modal > div, #modal-carrito > div, .catalogo, main, header {
+        transition: background 0.5s, color 0.5s;
+    }
+    #toggle-modo {
+        transition: background 0.5s, color 0.5s;
+    }
+    body {
+        padding-top: 140px; /* Ajusta según la altura real de tu header */
+    }
+    @media (max-width: 600px) {
+        body {
+            padding-top: 160px; /* Un poco más para móviles si tu header crece */
+        }
+    }
+</style>
+</head>
+<body>
+
+    <!-- ENCABEZADO -->
+    <header style="position:fixed;top:0;left:0;width:100vw;z-index:2002;background:#fff;box-shadow:0 2px 12px #0001;">
+        <div class="barra-superior" style="display: flex; justify-content: space-between; align-items: center; padding: 0 2em;">
+            <div class="logo-titulo">
+                <span class="logo">Vela y Mar</span>
+            </div>
+            <div class="carrito" title="Ver carrito"></div>
+        </div>
+        <p class="subtitulo">🌱 Tienda de productos naturales y ecológicos 🌱</p>
+    </header>
+
+    <!-- BUSCADOR -->
+    <div class="filtros">
+        <input type="text" id="busqueda" placeholder="Buscar producto...">
+    </div>
+
+    <!-- CATÁLOGO DE PRODUCTOS -->
+    <main>
+        <section class="catalogo" id="catalogo">
+            <!-- Aquí se cargan los productos desde productos.html -->
+        </section>
+    </main>
+
+    <!-- Modal Carrito -->
+    <div id="modal-carrito" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#0008;z-index:3000;justify-content:center;align-items:center;">
+        <div style="background:#fff;max-width:350px;width:90%;margin:60px auto;padding:2em 1.2em;border-radius:18px;box-shadow:0 8px 32px #0004;position:relative;">
+            <button id="cerrar-carrito" style="position:absolute;top:10px;right:16px;font-size:1.5em;background:none;border:none;cursor:pointer;">X</button>
+            <h2 style="color:#145c37;text-align:center;">🛒 Tu carrito</h2>
+            <div id="lista-carrito" style="margin:1em 0;"></div>
+            <div id="total-carrito" style="font-weight:bold;text-align:right;margin-top:1em;"></div>
+            <button id="realizar-compra" style="width:100%;margin-top:1.5em;padding:0.7em 0;background:#1a7f4f;color:#fff;font-size:1.1em;border:none;border-radius:8px;cursor:pointer;">
+                Realizar compra
+            </button>
+        </div>
+    </div>
+
+    <!-- Mini-pedido modal -->
+    <div id="mini-pedido-modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#0008;z-index:3001;justify-content:center;align-items:center;">
+        <div style="background:#fff;max-width:420px;width:95vw;height:80vh;position:relative;border-radius:18px;box-shadow:0 8px 32px #0004;overflow:hidden;">
+            <button id="cerrar-mini-pedido" style="position:absolute;top:10px;right:16px;font-size:1.5em;background:none;border:none;cursor:pointer;z-index:10;">X</button>
+            <iframe id="iframe-mini-pedido" src="mini-pedido.html" style="width:100%;height:100%;border:none;"></iframe>
+        </div>
+    </div>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a href="https://wa.me/573123772408" target="_blank" id="whatsapp-float"
+       style="position:fixed;bottom:24px;left:24px;z-index:1000;width:60px;height:60px;background:transparent;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px #0003;text-decoration:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 32 32" fill="none">
+      <path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.832 4.584 2.236 6.36L4 29l7.85-2.05A11.93 11.93 0 0 0 16 27c6.627 0 12-5.373 12-12S22.627 3 16 3zm0 21.8c-1.25 0-2.47-.19-3.62-.56l-.26-.08-4.64 1.21 1.23-4.5-.17-.27A9.8 9.8 0 0 1 6.2 15c0-5.42 4.38-9.8 9.8-9.8s9.8 4.38 9.8 9.8-4.38 9.8-9.8 9.8zm5.13-7.02c-.28-.14-1.65-.81-1.9-.9-.25-.09-.43-.14-.61.14-.18.27-.7.9-.86 1.08-.16.18-.32.2-.6.07-.27-.13-1.15-.42-2.19-1.34-.81-.72-1.36-1.61-1.52-1.88-.16-.27-.02-.41.11-.54.11-.11.25-.29.38-.43.13-.14.18-.25.27-.41.09-.16.05-.3-.02-.43-.07-.13-.61-1.47-.84-2.02-.22-.53-.45-.46-.61-.47-.16-.01-.34-.01-.52-.01-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.26s.97 2.62 1.11 2.8c.14.18 1.91 2.92 4.63 3.99.65.25 1.16.4 1.56.51.66.21 1.26.18 1.73.11.53-.08 1.61-.66 1.84-1.3.02-.05.16-.19.16-.37.01-.18.01-.34-.07-.37z" fill="#25D366"/>
+    </svg>
+    </a>
+
+    <!-- Botón modo nocturno/día -->
+<button id="toggle-modo" title="Cambiar modo"
+    style="position:fixed;top:900px;right:24px;z-index:3001;background:#fff;color:#145c37;border:none;border-radius:50%;width:48px;height:48px;box-shadow:0 2px 8px #0002;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;">
+    <span id="icono-modo" style="display:block;width:28px;height:28px;">
+        <!-- SVG moderno con sol y luna -->
+        <svg id="svg-modo" viewBox="0 0 48 48" width="28" height="28">
+            <g id="icon-sol">
+                <circle cx="24" cy="24" r="10" fill="#FFD600"/>
+                <g stroke="#FFD600" stroke-width="2">
+                    <line x1="24" y1="4" x2="24" y2="12"/>
+                    <line x1="24" y1="36" x2="24" y2="44"/>
+                    <line x1="4" y1="24" x2="12" y2="24"/>
+                    <line x1="36" y1="24" x2="44" y2="24"/>
+                    <line x1="10" y1="10" x2="16" y2="16"/>
+                    <line x1="38" y1="38" x2="32" y2="32"/>
+                    <line x1="10" y1="38" x2="16" y2="32"/>
+                    <line x1="38" y1="10" x2="32" y2="16"/>
+                </g>
+            </g>
+            <g id="icon-luna" opacity="0">
+                <path d="M34 24c0 7-5 12-12 12a12 12 0 0 1 0-24c.5 0 1 .03 1.5.09A9 9 0 1 0 34 24Z" fill="#fff"/>
+            </g>
+        </svg>
+    </span>
+</button>
+
+    <!-- Sonidos para modo nocturno/día -->
+    <audio id="audio-luna" src="luna.mp3" preload="auto"></audio>
+    <audio id="audio-sol" src="sol.mp3" preload="auto"></audio>
+    <audio id="audio-compra" src="compra.mp3" preload="auto"></audio>
+
+    <!-- SCRIPT -->
+    <script>
+        function normalizar(texto) {
+            return texto
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9\s$.,-]/gi, "");
+        }
+
+        const input = document.getElementById('busqueda');
+        const catalogo = document.getElementById('catalogo');
+
+        let mensajeNoResultados = document.createElement('div');
+        mensajeNoResultados.textContent = "No se encontraron productos.";
+        mensajeNoResultados.style.cssText = "text-align:center;color:#1a7f4f;font-size:1.2rem;padding:2em;display:none;";
+        catalogo.appendChild(mensajeNoResultados);
+
+        input.addEventListener('input', function () {
+            const val = normalizar(this.value);
+            let encontrados = 0;
+            document.querySelectorAll('.producto').forEach(prod => {
+                const nombre = prod.querySelector('.nombre, h2')?.textContent || '';
+                const descripcion = prod.querySelector('.descripcion')?.textContent || '';
+                const precio = prod.querySelector('.precio')?.textContent || '';
+                const texto = normalizar(nombre + " " + descripcion + " " + precio);
+                if (texto.includes(val)) {
+                    prod.style.display = '';
+                    encontrados++;
+                } else {
+                    prod.style.display = 'none';
+                }
+            });
+            mensajeNoResultados.style.display = encontrados === 0 ? '' : 'none';
+        });
+
+        // Cargar y convertir productos
+        window.addEventListener('DOMContentLoaded', () => {
+            fetch('productos.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('catalogo').innerHTML = html;
+
+                    document.querySelectorAll('.producto').forEach(prod => {
+                        // Elimina cualquier botón o enlace "Agregar" existente
+                        const btns = prod.querySelectorAll('.boton, a.boton');
+                        btns.forEach(b => b.remove());
+
+                        const img = prod.querySelector('img');
+                        const h2 = prod.querySelector('h2');
+                        const precio = prod.querySelector('.precio');
+                        const desc = prod.querySelector('.descripcion');
+
+                        const nombre = h2 ? h2.textContent : '';
+                        const precioText = precio ? precio.textContent.replace('Precio: ', '') : '';
+                        const descText = desc ? desc.textContent : '';
+
+                        prod.innerHTML = `
+                            ${img ? img.outerHTML : ''}
+                            <div class="nombre" style="font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.3px; color: #145c37; text-align: center;">${nombre}</div>
+                            <div class="precio">${precioText}</div>
+                            <div class="descripcion">${descText}</div>
+                            <button class="boton">Agregar</button>
+                        `;
+                    });
+                });
+        });
+
+        // --- CARRITO DE COMPRAS ---
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+        function guardarCarrito() {
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+        }
+
+        // Formatea el número como $27.900,00
+        function formatearPrecio(valor) {
+            return '$' + valor.toFixed(2)
+                .replace('.', ',') // decimal con coma
+                .replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // puntos de miles
+        }
+
+        function actualizarCarritoUI() {
+            let modal = document.getElementById('modal-carrito');
+            let lista = document.getElementById('lista-carrito');
+            let total = document.getElementById('total-carrito');
+            lista.innerHTML = '';
+            let suma = 0;
+            const costoEnvio = 7000;
+            if (carrito.length === 0) {
+                lista.innerHTML = '<p style="text-align:center;">El carrito está vacío.</p>';
+                total.textContent = 'Total: $0';
+            } else {
+                carrito.forEach((item, i) => {
+                    suma += item.precio * item.cantidad;
+                    lista.innerHTML += `
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span>${item.nombre} x${item.cantidad}</span>
+                            <span>${formatearPrecio(item.precio * item.cantidad)}</span>
+                            <button onclick="eliminarDelCarrito(${i})" style="margin-left:10px;">X</button>
+                        </div>
+                    `;
+                });
+                lista.innerHTML += `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:bold;">
+                        <span>Envío a Neiva</span>
+                        <span>${formatearPrecio(costoEnvio)}</span>
+                    </div>
+                `;
+                suma += costoEnvio;
+                total.textContent = 'Total: ' + formatearPrecio(suma);
+            }
+        }
+
+        function agregarAlCarrito(nombre, precio) {
+            let idx = carrito.findIndex(p => p.nombre === nombre && p.precio === precio);
+            if (idx > -1) {
+                carrito[idx].cantidad += 1;
+            } else {
+                carrito.push({ nombre, precio, cantidad: 1 });
+            }
+            guardarCarrito();
+            actualizarCarritoUI();
+        }
+
+        function eliminarDelCarrito(idx) {
+            carrito.splice(idx, 1);
+            guardarCarrito();
+            actualizarCarritoUI();
+        }
+
+        // Mostrar modal carrito
+        document.querySelector('.carrito').addEventListener('click', () => {
+            document.getElementById('modal-carrito').style.display = 'block';
+            actualizarCarritoUI();
+        });
+
+        // Cerrar modal
+        document.getElementById('cerrar-carrito').onclick = function() {
+            document.getElementById('modal-carrito').style.display = 'none';
+        };
+
+        // Delegar clicks en botones "Agregar"
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('boton')) {
+                const prod = e.target.closest('.producto');
+                const nombre = prod.querySelector('.nombre').textContent;
+                let precioTexto = prod.querySelector('.precio').textContent.replace('$','').trim();
+                precioTexto = precioTexto.replace(/\./g, '').replace(',', '.');
+                const precio = parseFloat(precioTexto);
+                agregarAlCarrito(nombre, precio);
+
+                // SONIDO DE COMPRA
+                const audioCompra = document.getElementById('audio-compra');
+                if(audioCompra) {
+                    audioCompra.currentTime = 0;
+                    audioCompra.play();
+                }
+
+                // ANIMACIÓN: imagen vuela al carrito
+                const img = prod.querySelector('img');
+                const carritoIcon = document.querySelector('.carrito');
+                if (img && carritoIcon) {
+                    const imgRect = img.getBoundingClientRect();
+                    const cartRect = carritoIcon.getBoundingClientRect();
+                    const clone = img.cloneNode(true);
+                    clone.style.position = 'fixed';
+                    clone.style.left = imgRect.left + 'px';
+                    clone.style.top = imgRect.top + 'px';
+                    clone.style.width = imgRect.width + 'px';
+                    clone.style.height = imgRect.height + 'px';
+                    clone.style.borderRadius = '12px';
+                    clone.style.zIndex = 9999;
+                    clone.style.transition = 'all 0.8s cubic-bezier(.68,-0.55,.27,1.55)';
+                    document.body.appendChild(clone);
+
+                    setTimeout(() => {
+                        clone.style.left = (cartRect.left + cartRect.width/2 - imgRect.width/4) + 'px';
+                        clone.style.top = (cartRect.top + cartRect.height/2 - imgRect.height/4) + 'px';
+                        clone.style.width = imgRect.width/2 + 'px';
+                        clone.style.height = imgRect.height/2 + 'px';
+                        clone.style.opacity = '0.3';
+                    }, 10);
+
+                    setTimeout(() => {
+                        clone.remove();
+                    }, 850);
+                }
+
+                e.target.textContent = "¡Agregado!";
+                setTimeout(() => { e.target.textContent = "Agregar"; }, 1000);
+            }
+        });
+
+        document.getElementById('realizar-compra').onclick = function() {
+            if (carrito.length === 0) {
+                alert('Tu carrito está vacío.');
+            } else {
+                document.getElementById('mini-pedido-modal').style.display = 'flex';
+                // Calcula el total igual que en el carrito
+                let suma = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0) + 7000;
+                // Espera a que el iframe cargue y luego envía el total
+                setTimeout(() => {
+                    document.getElementById('iframe-mini-pedido').contentWindow.postMessage({ total: suma }, '*');
+                }, 300);
+            }
+        };
+        document.getElementById('cerrar-mini-pedido').onclick = function() {
+            document.getElementById('mini-pedido-modal').style.display = 'none';
+        };
+
+        // --- MODAL DE PRODUCTO AMPLIADO ---
+(function() {
+    // Crear el modal solo una vez
+    let modal = document.createElement('div');
+    modal.id = 'modal-producto';
+    modal.style.cssText = `
+        display:none;position:fixed;z-index:3000;top:0;left:0;width:100vw;height:100vh;
+        background:rgba(0,0,0,0.6);justify-content:center;align-items:center;
+    `;
+    modal.innerHTML = `
+        <div id="modal-producto-contenido" style="background:#fff;max-width:95vw;max-height:90vh;padding:2em 1.2em;border-radius:18px;box-shadow:0 8px 32px #0004;position:relative;overflow:auto;">
+            <button id="cerrar-modal-producto" style="position:absolute;top:10px;right:16px;font-size:1.5em;background:none;border:none;cursor:pointer;z-index:10;">X</button>
+            <div id="modal-producto-body"></div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    // Delegar click en productos
+    document.addEventListener('click', function(e) {
+        const prod = e.target.closest('.producto');
+        if (prod && !e.target.classList.contains('boton')) {
+            // Extraer datos
+            const nombre = prod.querySelector('.nombre')?.textContent || '';
+            const precio = prod.querySelector('.precio')?.textContent || '';
+            const desc = prod.querySelector('.descripcion')?.textContent || '';
+            const img = prod.querySelector('img')?.getAttribute('src') || '';
+            // Modal content
+            document.getElementById('modal-producto-body').innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;gap:1.2em;">
+                    <div style="width:100%;display:flex;justify-content:center;">
+                        <img id="modal-img-zoom" src="${img}" alt="${nombre}" style="max-width:320px;max-height:320px;border-radius:14px;box-shadow:0 2px 12px #0002;cursor:zoom-in;transition:transform 0.2s;">
+                    </div>
+                    <div style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#145c37;text-align:center;">${nombre}</div>
+                    <div style="font-size:1.2rem;color:#1a7f4f;font-weight:600;text-align:center;">${precio}</div>
+                    <div style="font-size:1.05rem;color:#333;text-align:center;max-width:340px;">${desc}</div>
+                </div>
+            `;
+            modal.style.display = 'flex';
+
+            // Zoom funcionalidad
+            const imgZoom = document.getElementById('modal-img-zoom');
+            let zoomed = false;
+            let startX = 0, startY = 0, imgX = 0, imgY = 0;
+
+            imgZoom.onclick = function(e) {
+                zoomed = !zoomed;
+                if (zoomed) {
+                    imgZoom.style.transform = "scale(3)";
+                    imgZoom.style.cursor = "grab";
+                    imgZoom.style.zIndex = "20";
+                    imgZoom.style.transition = "transform 0.2s";
+                    imgZoom.style.position = "relative";
+                    imgZoom.style.left = "0px";
+                    imgZoom.style.top = "0px";
+                    imgX = 0;
+                    imgY = 0;
+                } else {
+                    imgZoom.style.transform = "scale(1)";
+                    imgZoom.style.cursor = "zoom-in";
+                    imgZoom.style.zIndex = "";
+                    imgZoom.style.left = "0px";
+                    imgZoom.style.top = "0px";
+                    imgZoom.style.position = "";
+                }
+            };
+
+            // Permitir mover la imagen cuando está en zoom
+            imgZoom.onmousedown = function(e) {
+                if (!zoomed) return;
+                imgZoom.style.cursor = "grabbing";
+                startX = e.clientX - imgX;
+                startY = e.clientY - imgY;
+                document.onmousemove = function(ev) {
+                    imgX = ev.clientX - startX;
+                    imgY = ev.clientY - startY;
+                    imgZoom.style.left = imgX + "px";
+                    imgZoom.style.top = imgY + "px";
+                };
+                document.onmouseup = function() {
+                    imgZoom.style.cursor = "grab";
+                    document.onmousemove = null;
+                    document.onmouseup = null;
+                };
+            };
+            imgZoom.onmouseleave = function() {
+                if (zoomed) imgZoom.style.cursor = "grab";
+            };
+        }
+        // Cerrar modal
+        if (e.target.id === 'cerrar-modal-producto' || e.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+})();
+
+// Modo nocturno/día
+const btnModo = document.getElementById('toggle-modo');
+const svgModo = document.getElementById('svg-modo');
+const iconSol = svgModo.querySelector('#icon-sol');
+const iconLuna = svgModo.querySelector('#icon-luna');
+const audioLuna = document.getElementById('audio-luna');
+const audioSol = document.getElementById('audio-sol');
+
+function setModoNocturno(activo) {
+    document.body.classList.toggle('modo-nocturno', activo);
+    // Animación SVG
+    if (activo) {
+        iconSol.animate([{opacity:1},{opacity:0}], {duration:400, fill:'forwards'});
+        iconLuna.animate([{opacity:0},{opacity:1}], {duration:400, fill:'forwards'});
+        iconSol.setAttribute('opacity', '0');
+        iconLuna.setAttribute('opacity', '1');
+        btnModo.title = 'Modo día';
+        // Sonido luna
+        audioLuna.currentTime = 0;
+        audioLuna.play();
+    } else {
+        iconSol.animate([{opacity:0},{opacity:1}], {duration:400, fill:'forwards'});
+        iconLuna.animate([{opacity:1},{opacity:0}], {duration:400, fill:'forwards'});
+        iconSol.setAttribute('opacity', '1');
+        iconLuna.setAttribute('opacity', '0');
+        btnModo.title = 'Modo nocturno';
+        // Sonido sol
+        audioSol.currentTime = 0;
+        audioSol.play();
+    }
+    localStorage.setItem('modoNocturno', activo ? '1' : '0');
+}
+
+// Estado inicial según preferencia guardada
+setModoNocturno(localStorage.getItem('modoNocturno') === '1');
+btnModo.onclick = () => setModoNocturno(!document.body.classList.contains('modo-nocturno'));
+    </script>
+
+</body>
+</html>
